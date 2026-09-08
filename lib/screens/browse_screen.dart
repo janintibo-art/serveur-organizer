@@ -226,7 +226,8 @@ class _BrowseScreenState extends State<BrowseScreen> {
                 ),
               Expanded(
                 child: ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 90),
+                  padding: EdgeInsets.fromLTRB(
+                      _courant.isEmpty ? 16 : 0, 8, _courant.isEmpty ? 16 : 0, 90),
                   itemCount: visibles.length,
                   itemBuilder: (context, i) => _ligne(visibles[i], serveur),
                 ),
@@ -238,7 +239,62 @@ class _BrowseScreenState extends State<BrowseScreen> {
     );
   }
 
+  /// Icône déduite du nom du dossier publié : c'est le serveur qui décide
+  /// des catégories, l'application ne fait que les reconnaître.
+  static IconData _iconeCategorie(String nom) {
+    final n = nom.toLowerCase();
+    if (n.contains('film') || n.contains('movie')) return Icons.movie;
+    if (n.contains('serie') || n.contains('série') || n.contains('show')) {
+      return Icons.live_tv;
+    }
+    if (n.contains('anime') || n.contains('manga')) return Icons.animation;
+    if (n.contains('music') || n.contains('musique') || n.contains('audio')) {
+      return Icons.library_music;
+    }
+    if (n.contains('jeunesse') || n.contains('enfant') || n.contains('kids')) {
+      return Icons.child_care;
+    }
+    if (n.contains('doc')) return Icons.public;
+    return Icons.folder_special;
+  }
+
+  Widget _categorie(RemoteEntry e) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Palette.surface,
+        border: Border.all(color: Palette.line),
+        borderRadius: BorderRadius.circular(radiusMd),
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16, vertical: 8),
+        leading: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: Palette.raised,
+            borderRadius: BorderRadius.circular(radiusSm),
+          ),
+          child: Icon(_iconeCategorie(e.name), color: Palette.shu),
+        ),
+        title: Text(e.name,
+            style: TextStyle(
+                color: Palette.text,
+                fontSize: 15,
+                fontWeight: FontWeight.w600)),
+        subtitle: Text('Dossier publié par le serveur',
+            style: TextStyle(color: Palette.muted, fontSize: 11.5)),
+        trailing: Icon(Icons.chevron_right, color: Palette.muted),
+        onTap: () => _ouvrir(e),
+      ),
+    );
+  }
+
   Widget _ligne(RemoteEntry e, ServerProfile? serveur) {
+    // À la racine, chaque dossier publié est une catégorie à part entière.
+    if (_courant.isEmpty && e.isFolder) return _categorie(e);
+
     if (e.isFolder) {
       return ListTile(
         leading: Icon(Icons.folder_outlined, color: Palette.kin),
