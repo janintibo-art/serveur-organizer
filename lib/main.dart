@@ -192,11 +192,42 @@ AppBar darkAppBar({required Widget title, List<Widget>? actions}) {
   );
 }
 
+/// Erreurs survenues au démarrage, montrées à l'écran plutôt que
+/// silencieusement avalées.
+final List<String> startupErrors = [];
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  MediaKit.ensureInitialized();
-  await initAudio();
-  await app.load();
+
+  ErrorWidget.builder = (details) => Container(
+        color: Palette.ink,
+        padding: const EdgeInsets.all(24),
+        alignment: Alignment.center,
+        child: SingleChildScrollView(
+          child: Text(
+            'Une erreur est survenue :\n\n${details.exception}',
+            style: TextStyle(color: Palette.text, fontSize: 12, height: 1.5),
+          ),
+        ),
+      );
+
+  try {
+    MediaKit.ensureInitialized();
+  } catch (e) {
+    startupErrors.add('Vidéo : $e');
+  }
+
+  try {
+    await initAudio();
+  } catch (e) {
+    startupErrors.add('Audio : $e');
+  }
+
+  try {
+    await app.load();
+  } catch (e) {
+    startupErrors.add('Réglages : $e');
+  }
 
   runApp(const ServeurOrganizerApp());
 }

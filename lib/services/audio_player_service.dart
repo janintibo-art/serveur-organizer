@@ -183,14 +183,24 @@ class AudioHandlerDistant extends BaseAudioHandler
 
 late AudioHandlerDistant audio;
 
+/// Message d'erreur si la session média n'a pas pu être ouverte.
+String? audioInitError;
+
 Future<void> initAudio() async {
-  audio = await AudioService.init(
-    builder: () => AudioHandlerDistant(),
-    config: const AudioServiceConfig(
-      androidNotificationChannelId: 'com.serveurorganizer.audio',
-      androidNotificationChannelName: 'Lecture',
-      androidNotificationOngoing: true,
-      androidStopForegroundOnPause: true,
-    ),
-  );
+  try {
+    audio = await AudioService.init(
+      builder: () => AudioHandlerDistant(),
+      config: const AudioServiceConfig(
+        androidNotificationChannelId: 'com.serveurorganizer.audio',
+        androidNotificationChannelName: 'Lecture',
+        androidNotificationOngoing: true,
+        androidStopForegroundOnPause: true,
+      ),
+    );
+  } catch (e) {
+    // Sans session média, la lecture fonctionne encore, mais sans
+    // commandes sur l'écran verrouillé. Mieux vaut ça qu'un écran vide.
+    audioInitError = e.toString();
+    audio = AudioHandlerDistant();
+  }
 }

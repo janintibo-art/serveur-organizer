@@ -100,7 +100,7 @@ class _SplashScreenState extends State<SplashScreen>
                   child: Column(
                     children: [
                       Text(
-                        'MediaItem Organizer',
+                        'Serveur Organizer',
                         style: TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.w700,
@@ -110,7 +110,7 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                       SizedBox(height: 5),
                       Text(
-                        'アニメ ライブラリ',
+                        'ACCES DISTANT',
                         style: TextStyle(
                           fontSize: 11,
                           letterSpacing: 3,
